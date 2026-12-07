@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket Price Receipt — What would $X of a Solana token look like?</title>
+  <meta name="description" content="Paste a Solana mint and a USD amount to get a plain-language price receipt. No wallet, no trading, not investment advice.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">Solana · Consumer price check</p>
+    <h1>🧾 Pocket Price Receipt</h1>
+    <p class="lede">
+      Paste a Solana token mint, type how many dollars you're thinking about,
+      and get a plain-language receipt: current price, roughly how many tokens
+      that is, and how big your amount looks next to the deepest pool.
+    </p>
+    <p class="badges" aria-label="What this app does not do">
+      <span>No wallet connection</span>
+      <span>No trading</span>
+      <span>Not investment advice</span>
+    </p>
+  </header>
+
+  <main class="layout">
+    <section class="card form-card" aria-labelledby="form-heading">
+      <h2 id="form-heading">Make a receipt</h2>
+      <form id="receipt-form" novalidate>
+        <label for="mint-input">Solana mint address</label>
+        <input id="mint-input" name="address" type="text" autocomplete="off"
+               spellcheck="false" placeholder="e.g. So11111111111111111111111111111111111111112"
+               aria-describedby="mint-help">
+        <p id="mint-help" class="help">The token's mint (contract) address on Solana, in base58.</p>
+
+        <label for="spend-input">Planned spend (USD)</label>
+        <input id="spend-input" name="spendUsd" type="number" min="0" step="any"
+               inputmode="decimal" placeholder="100">
+
+        <div class="form-actions">
+          <button type="submit" id="submit-btn" class="primary">Print my receipt</button>
+          <button type="button" id="example-btn" class="ghost">Try Wrapped SOL · $100</button>
+        </div>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="receipt-wrap" aria-labelledby="receipt-heading">
+      <h2 id="receipt-heading" class="sr-only">Your receipt</h2>
+      <div id="empty-state" class="empty">
+        <p class="empty-icon" aria-hidden="true">🧾</p>
+        <p>Your receipt will appear here.</p>
+        <p class="help">Try the Wrapped SOL example, or paste any Solana mint.</p>
+      </div>
+
+      <article id="receipt" class="receipt" hidden aria-live="polite">
+        <div class="receipt-head">
+          <img id="r-image" alt="" width="44" height="44" hidden>
+          <div>
+            <h3 id="r-title">—</h3>
+            <p id="r-address" class="mono small"></p>
+          </div>
+        </div>
+
+        <dl class="receipt-lines">
+          <div><dt>You planned to spend</dt><dd id="r-spend">—</dd></div>
+          <div><dt>Current price</dt><dd id="r-price">—</dd></div>
+          <div class="highlight"><dt>Estimated tokens at this price</dt><dd id="r-estimate">—</dd></div>
+          <div><dt>24h price change</dt><dd id="r-change">—</dd></div>
+        </dl>
+
+        <div id="sparkline-wrap" hidden>
+          <p class="sparkline-label">Last ~7 days (daily closes)</p>
+          <svg id="sparkline" viewBox="0 0 300 64" role="img"
+               aria-label="Sparkline of recent daily closing prices" preserveAspectRatio="none"></svg>
+        </div>
+        <p id="sparkline-empty" class="help" hidden>Not enough daily price history returned for a 7-day sparkline.</p>
+
+        <h4>How big is your amount?</h4>
+        <p id="r-liquidity-label" class="liquidity-label">—</p>
+        <p id="r-liquidity-message" class="help"></p>
+        <dl class="receipt-lines">
+          <div><dt>Your amount vs deepest pool reserve</dt><dd id="r-share">—</dd></div>
+          <div><dt>Deepest pool</dt><dd id="r-pool">—</dd></div>
+          <div><dt>DEX</dt><dd id="r-dex">—</dd></div>
+          <div><dt>Pool reserve</dt><dd id="r-reserve">—</dd></div>
+          <div><dt>Pool 24h volume</dt><dd id="r-volume">—</dd></div>
+          <div><dt>Holders</dt><dd id="r-holders">—</dd></div>
+        </dl>
+
+        <h4>Simple safety flags <span class="help">(from CoinGecko, not a guarantee)</span></h4>
+        <ul class="flags">
+          <li id="r-mint-flag"></li>
+          <li id="r-freeze-flag"></li>
+          <li id="r-honeypot-flag"></li>
+        </ul>
+
+        <p class="receipt-foot">
+          <span id="r-source"></span><br>
+          <span id="r-time"></span><br>
+          Estimate at the current price only — fees, slippage and price moves
+          are not included. Not investment advice.
+        </p>
+
+        <div class="receipt-actions">
+          <button type="button" id="save-btn" class="primary">Save to Pocket watchlist</button>
+          <button type="button" id="copy-btn" class="ghost">Copy receipt text</button>
+          <button type="button" id="download-btn" class="ghost">Download .txt</button>
+        </div>
+
+        <form id="target-form" class="target-form">
+          <h4>Price target for this token</h4>
+          <div class="target-row">
+            <label class="sr-only" for="target-direction">Alert when price goes</label>
+            <select id="target-direction">
+              <option value="above">At or above</option>
+              <option value="below">At or below</option>
+            </select>
+            <label class="sr-only" for="target-price">Target price in USD</label>
+            <input id="target-price" type="number" min="0" step="any" inputmode="decimal" placeholder="Target $">
+            <button type="submit" class="ghost">Set target</button>
+            <button type="button" id="target-clear" class="ghost">Clear</button>
+          </div>
+          <p id="target-status" class="help" aria-live="polite"></p>
+        </form>
+      </article>
+    </section>
+
+    <section class="card watchlist-card" aria-labelledby="watchlist-heading">
+      <div class="watchlist-head">
+        <h2 id="watchlist-heading">👛 Pocket watchlist</h2>
+        <button type="button" id="refresh-all-btn" class="ghost">Refresh prices</button>
+      </div>
+      <p class="help">
+        Saved only in this browser (localStorage). Target status is shown on
+        page load from the last known price, and after you refresh prices.
+        This is not a live push alert.
+      </p>
+      <p id="watchlist-empty" class="help">Nothing saved yet. Print a receipt, then save it here.</p>
+      <ul id="watchlist" class="watchlist"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      Data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer">CoinGecko</a>
+      (GeckoTerminal onchain data). Prices can move fast and pool data can lag.
+    </p>
+    <p>Pocket Price Receipt never connects a wallet and cannot trade. It is a price translator, not financial advice.</p>
+  </footer>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
