@@ -1,0 +1,1 @@
+{"description":"Paste a Solana mint and a USD amount, get a plain-language price receipt. No wallet, no trading.","engines":{"node":">=20"},"license":"MIT","name":"pocket-price-receipt","private":true,"scripts":{"start":"node server.mjs","test":"node --test"},"type":"module","version":"0.1.0"}
