@@ -9,22 +9,29 @@
 </head>
 <body>
   <header class="hero">
-    <p class="eyebrow">Solana · Consumer price check</p>
-    <h1>🧾 Pocket Price Receipt</h1>
-    <p class="lede">
-      Paste a Solana token mint, type how many dollars you're thinking about,
-      and get a plain-language receipt: current price, roughly how many tokens
-      that is, and how big your amount looks next to the deepest pool.
-    </p>
-    <p class="badges" aria-label="What this app does not do">
-      <span>No wallet connection</span>
-      <span>No trading</span>
-      <span>Not investment advice</span>
-    </p>
+    <div class="hero-copy">
+      <h1><span>Pocket Price</span><span>Receipt</span></h1>
+      <p class="lede">
+        Paste a Solana token mint, type how many dollars you're thinking about,
+        and get a plain-language receipt: current price, roughly how many tokens
+        that is, and how big your amount looks next to the deepest pool.
+      </p>
+      <p class="badges" aria-label="What this app does not do">
+        <span>No wallet connection</span>
+        <span>No trading</span>
+        <span>Not investment advice</span>
+      </p>
+    </div>
+    <div class="hero-tag" aria-hidden="true">
+      <span class="tag-hole"></span>
+      <span class="tag-q">What would</span>
+      <span class="tag-amount">$100</span>
+      <span class="tag-q">actually get you?</span>
+    </div>
   </header>
 
   <main class="layout">
-    <section class="card form-card" aria-labelledby="form-heading">
+    <section class="counter form-card" aria-labelledby="form-heading">
       <h2 id="form-heading">Make a receipt</h2>
       <form id="receipt-form" novalidate>
         <label for="mint-input">Solana mint address</label>
@@ -49,7 +56,8 @@
     <section class="receipt-wrap" aria-labelledby="receipt-heading">
       <h2 id="receipt-heading" class="sr-only">Your receipt</h2>
       <div id="empty-state" class="empty">
-        <p class="empty-icon" aria-hidden="true">🧾</p>
+        <p class="empty-slot" aria-hidden="true"><span></span></p>
+        <p class="empty-title">Nothing printed yet.</p>
         <p>Your receipt will appear here.</p>
         <p class="help">Try the Wrapped SOL example, or paste any Solana mint.</p>
       </div>
@@ -139,17 +147,17 @@
       </article>
     </section>
 
-    <section class="card watchlist-card" aria-labelledby="watchlist-heading">
+    <section class="watchlist-card" aria-labelledby="watchlist-heading">
       <div class="watchlist-head">
-        <h2 id="watchlist-heading">👛 Pocket watchlist</h2>
-        <button type="button" id="refresh-all-btn" class="ghost">Refresh prices</button>
+        <h2 id="watchlist-heading">Pocket watchlist</h2>
+        <button type="button" id="refresh-all-btn" class="ghost on-blue">Refresh prices</button>
       </div>
-      <p class="help">
+      <p class="help watchlist-note">
         Saved only in this browser (localStorage). Target status is shown on
         page load from the last known price, and after you refresh prices.
         This is not a live push alert.
       </p>
-      <p id="watchlist-empty" class="help">Nothing saved yet. Print a receipt, then save it here.</p>
+      <p id="watchlist-empty" class="help watchlist-note">Nothing saved yet. Print a receipt, then save it here.</p>
       <ul id="watchlist" class="watchlist"></ul>
     </section>
   </main>
