@@ -12,6 +12,7 @@ import {
   isValidSolanaAddress,
   validateSpendUsd,
 } from "./src/receipt.mjs";
+import { fetchSolanaMint } from "./src/solana.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = join(ROOT, "public");
@@ -168,11 +169,15 @@ async function handleReceipt(req, res) {
   let tokenResult;
   let infoResult;
   let ohlcvResult;
+  let onchainMint;
   try {
-    [tokenResult, infoResult, ohlcvResult] = await Promise.all([
+    // Solana RPC is read-only enrichment and never throws: an RPC failure
+    // yields {status:"error"} and the CoinGecko receipt renders unchanged.
+    [tokenResult, infoResult, ohlcvResult, onchainMint] = await Promise.all([
       fetchCoinGecko(`/${encoded}?include=top_pools&include_composition=true`, key),
       fetchCoinGecko(`/${encoded}/info`, key),
       fetchCoinGecko(`/${encoded}/ohlcv/day?aggregate=1&limit=8`, key),
+      fetchSolanaMint(address),
     ]);
   } catch {
     sendError(res, 502, "upstream_unreachable", "Could not reach CoinGecko. Please try again shortly.");
@@ -200,6 +205,7 @@ async function handleReceipt(req, res) {
     tokenPayload: tokenResult.data,
     infoPayload: infoResult.ok ? infoResult.data : null,
     ohlcvPayload: ohlcvResult.ok ? ohlcvResult.data : null,
+    onchainMint,
   });
   sendJson(res, 200, { ok: true, receipt });
 }
@@ -213,6 +219,7 @@ const server = createServer(async (req, res) => {
         ok: true,
         service: "pocket-price-receipt",
         coingeckoConfigured: Boolean(apiKey()),
+        solanaRpc: "mainnet-beta (read-only)",
         time: new Date().toISOString(),
       });
     }

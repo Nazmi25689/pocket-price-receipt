@@ -195,6 +195,32 @@ function renderReceipt(receipt) {
     unknown: ["unknown", "? Honeypot: unknown / not returned by CoinGecko."],
   });
 
+  const oc = receipt.onchain;
+  if (!oc || oc.status !== "ok") {
+    $("r-onchain-supply").textContent = NOT_RETURNED;
+    $("r-onchain-decimals").textContent = NOT_RETURNED;
+    $("r-onchain-fdv").textContent = NOT_RETURNED;
+    flagLine($("r-onchain-mint-flag"), "unknown", { unknown: ["unknown", "? On-chain mint authority: Solana RPC check unavailable."] });
+    flagLine($("r-onchain-freeze-flag"), "unknown", { unknown: ["unknown", "? On-chain freeze authority: Solana RPC check unavailable."] });
+    $("r-onchain-note").textContent = "Solana RPC check unavailable — the CoinGecko receipt above is unchanged.";
+  } else {
+    $("r-onchain-supply").textContent = oc.supplyUiAmount === null ? NOT_RETURNED : fmtAmount(oc.supplyUiAmount);
+    $("r-onchain-decimals").textContent =
+      `${oc.decimals ?? NOT_RETURNED} vs ${oc.decimalsCoingecko ?? NOT_RETURNED}` +
+      (oc.decimalsMatch === null ? "" : oc.decimalsMatch ? " ✓ match" : " ⚠ mismatch");
+    $("r-onchain-fdv").textContent = oc.zeroSupply ? "Not applicable (0 supply)" : fmtUsd(oc.impliedFdvUsd);
+    const authText = (label, status, match) => [
+      status === "none" ? "ok" : "warn",
+      `${status === "none" ? "✓" : "⚠"} On-chain ${label} authority: ${status}` +
+        (match === null ? " (CoinGecko: not returned)." : match ? " — matches CoinGecko." : " — ⚠ differs from CoinGecko."),
+    ];
+    const [mc, mt] = authText("mint", oc.mintAuthorityStatus, oc.mintAuthorityMatch);
+    $("r-onchain-mint-flag").className = mc; $("r-onchain-mint-flag").textContent = mt;
+    const [fc, ft] = authText("freeze", oc.freezeAuthorityStatus, oc.freezeAuthorityMatch);
+    $("r-onchain-freeze-flag").className = fc; $("r-onchain-freeze-flag").textContent = ft;
+    $("r-onchain-note").textContent = `${oc.note} Slot ${oc.slot ?? NOT_RETURNED}.`;
+  }
+
   $("r-source").textContent = `Source: ${receipt.source}`;
   $("r-time").textContent = `Printed: ${new Date(receipt.generatedAt).toLocaleString()}`;
 
@@ -217,6 +243,9 @@ function receiptText(receipt) {
     `Pool reserve: ${fmtUsd(receipt.deepestPool?.reserveUsd ?? null)} · 24h volume: ${fmtUsd(receipt.deepestPool?.volume24hUsd ?? null)}`,
     `Holders: ${fmtCount(receipt.holders.count)}`,
     `Mint authority: ${receipt.safety.mintAuthority} · Freeze authority: ${receipt.safety.freezeAuthority} · Honeypot: ${receipt.safety.honeypot}`,
+    receipt.onchain?.status === "ok"
+      ? `On-chain (Solana RPC): supply ${receipt.onchain.supplyUiAmount ?? NOT_RETURNED} · decimals ${receipt.onchain.decimals ?? NOT_RETURNED} (CoinGecko ${receipt.onchain.decimalsCoingecko ?? NOT_RETURNED}) · mint authority ${receipt.onchain.mintAuthorityStatus} · freeze authority ${receipt.onchain.freezeAuthorityStatus} · implied FDV ${receipt.onchain.zeroSupply ? "n/a (0 supply)" : fmtUsd(receipt.onchain.impliedFdvUsd)}`
+      : "On-chain (Solana RPC): check unavailable",
     "--------------------------------",
     `Source: ${receipt.source}`,
     `Printed: ${receipt.generatedAt}`,

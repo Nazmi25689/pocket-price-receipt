@@ -89,6 +89,18 @@
           <div><dt>Holders</dt><dd id="r-holders">—</dd></div>
         </dl>
 
+        <h4>On-chain check <span class="help">(read-only Solana mainnet RPC)</span></h4>
+        <dl class="receipt-lines">
+          <div><dt>On-chain supply</dt><dd id="r-onchain-supply">—</dd></div>
+          <div><dt>Decimals (on-chain vs CoinGecko)</dt><dd id="r-onchain-decimals">—</dd></div>
+          <div><dt>Implied FDV (price × on-chain supply)</dt><dd id="r-onchain-fdv">—</dd></div>
+        </dl>
+        <ul class="flags">
+          <li id="r-onchain-mint-flag"></li>
+          <li id="r-onchain-freeze-flag"></li>
+        </ul>
+        <p id="r-onchain-note" class="help"></p>
+
         <h4>Simple safety flags <span class="help">(from CoinGecko, not a guarantee)</span></h4>
         <ul class="flags">
           <li id="r-mint-flag"></li>
@@ -144,7 +156,7 @@
 
   <footer>
     <p>
-      Data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer">CoinGecko</a>
+      Mint supply/authorities verified read-only via Solana mainnet-beta RPC (getTokenSupply + getAccountInfo). Data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer">CoinGecko</a>
       (GeckoTerminal onchain data). Prices can move fast and pool data can lag.
     </p>
     <p>Pocket Price Receipt never connects a wallet and cannot trade. It is a price translator, not financial advice.</p>

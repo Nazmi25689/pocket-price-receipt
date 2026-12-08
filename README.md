@@ -12,6 +12,9 @@ Paste a token mint, type a planned USD amount, and get a plain-language
   explained in everyday words (tiny / small / noticeable / large / very large)
 - Deepest pool, DEX, pool reserve, pool 24h volume, holder count
 - Simple mint-authority / freeze-authority / honeypot flags from CoinGecko
+- **On-chain check**: read-only Solana mainnet-beta RPC verification of mint
+  supply, decimals and mint/freeze authority, cross-checked against the
+  CoinGecko fields (decimals/authority match, implied FDV = price × on-chain supply)
 - Data source and timestamp on every receipt
 
 You can save tokens to a **Pocket watchlist** (browser `localStorage` only),
@@ -39,6 +42,7 @@ npm test               # unit tests for the receipt logic
 | --- | --- | --- |
 | `COINGECKO_API_KEY` | Yes, for live data | CoinGecko Pro API key. Read by the server only; never sent to the browser, logged, or returned in errors. |
 | `PORT` | No (default `3000`) | Port to listen on. |
+| `SOLANA_RPC_URL` | No | Solana RPC endpoint for the read-only on-chain check. Defaults to the public mainnet-beta endpoint. |
 
 Without `COINGECKO_API_KEY`, the UI and `GET /api/health` still work and
 `POST /api/receipt` returns `503 missing_api_key` with setup instructions.
@@ -71,6 +75,14 @@ Solana is the network being read, not written to:
 - Input is a Solana mint address, validated server-side as base58 that
   decodes to exactly 32 bytes.
 - All market data is for Solana tokens/pools (`networks/solana`).
+- **Read-only mainnet-beta JSON-RPC** (`getTokenSupply` + `getAccountInfo`,
+  `src/solana.mjs`) verifies the mint on-chain: supply, decimals, and
+  mint/freeze authority. The receipt cross-checks these against CoinGecko
+  (decimals and authority match/mismatch) and shows implied FDV
+  (CoinGecko price × on-chain ui supply; not applicable for zero-supply
+  mints such as wrapped SOL). An RPC failure degrades gracefully: the
+  on-chain panel shows "check unavailable" and the CoinGecko receipt is
+  unchanged.
 - There is deliberately **no** wallet connection, signing, transaction
   building, or trading. The watchlist and target prices live only in the
   visitor's browser.
@@ -98,15 +110,16 @@ No report/scoring code or presentation is reused; the receipt math
 ```
 server.mjs          Zero-dependency HTTP server: static UI + /api/health + /api/receipt
 src/receipt.mjs     Pure receipt logic (validation, estimates, bands, alerts)
+src/solana.mjs      Read-only Solana RPC mint check + CoinGecko cross-check
 public/index.html   Page structure
 public/styles.css   Styling (receipt card, responsive, focus-visible)
 public/app.js       UI logic, watchlist/targets in localStorage, copy/download
-test/receipt.test.mjs  node:test unit tests
+test/*.test.mjs     node:test unit tests (receipt + Solana RPC check)
 ```
 
 API:
 
-- `GET /api/health` → `{ ok, service, coingeckoConfigured, time }`
+- `GET /api/health` → `{ ok, service, coingeckoConfigured, solanaRpc, time }`
 - `POST /api/receipt` with `{ "address": "<solana mint>", "spendUsd": 100 }`
   → `{ ok: true, receipt: { … } }`, or a structured error
   (`invalid_address`, `invalid_spend`, `missing_api_key`,
@@ -120,7 +133,9 @@ API:
   and not a prediction of what a trade would return.
 - "Amount vs pool reserve" compares your amount with the deepest pool's
   total reserve for scale only; it is not a slippage model.
-- Safety flags are CoinGecko's fields relayed in plain language. "None
+- Safety flags are CoinGecko's fields relayed in plain language; the
+  on-chain panel shows the RPC-verified supply/decimals/authorities and
+  whether they match CoinGecko. Implied FDV is a cross-check, not a valuation. "None
   reported" / "not flagged" is not a safety guarantee; "unknown" means
   CoinGecko did not return a determination.
 - Prices and pool data can lag or be wrong, especially for thin tokens.

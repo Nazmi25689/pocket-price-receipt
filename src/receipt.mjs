@@ -5,6 +5,8 @@
 // (rendered as "Not returned" in the UI). It is never coerced to 0,
 // because 0 is a real measurement (e.g. a pool with $0 24h volume).
 
+import { buildOnchainCheck } from "./solana.mjs";
+
 export const MAX_SPEND_USD = 1_000_000;
 
 const BASE58_ALPHABET =
@@ -272,6 +274,7 @@ export function buildReceipt({
   tokenPayload,
   infoPayload = null,
   ohlcvPayload = null,
+  onchainMint = null,
   generatedAt = new Date().toISOString(),
 }) {
   const tokenAttrs = tokenPayload?.data?.attributes ?? {};
@@ -340,6 +343,15 @@ export function buildReceipt({
       honeypot: honeypotStatus(infoAttrs.is_honeypot),
     },
     sparkline7d,
+    // Read-only Solana mainnet RPC verification, cross-checked against the
+    // CoinGecko fields above. Null when not attempted; {status:"error"}
+    // when RPC failed, leaving the rest of the receipt unchanged.
+    onchain: buildOnchainCheck(onchainMint, {
+      priceUsd,
+      decimals: toNumberOrNull(tokenAttrs.decimals),
+      mintAuthority: authorityStatus(infoAttrs.mint_authority),
+      freezeAuthority: authorityStatus(infoAttrs.freeze_authority),
+    }),
     disclaimer:
       "Estimate at the current price only. No wallet connection, no trading, not investment advice.",
   };
