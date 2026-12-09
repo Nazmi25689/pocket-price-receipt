@@ -32,6 +32,10 @@ as zero. Without a configured API key the server returns an explicit
 
 ## Screenshots
 
+![A generated Wrapped SOL receipt for a planned $100 spend](docs/screenshots/wrapped-sol-receipt.jpg)
+
+*Example captured from the live demo; prices and estimated amounts change over time.*
+
 ![Desktop view of Pocket Price Receipt](docs/screenshots/home.png)
 
 ![Pocket Price Receipt on mobile](docs/screenshots/mobile.png)
@@ -149,9 +153,8 @@ API:
   reported" / "not flagged" is not a safety guarantee; "unknown" means
   CoinGecko did not return a determination.
 - Prices and pool data can lag or be wrong, especially for thin tokens.
-  The 24h change may be derived from daily closes (labelled in the API
-  response as `priceChange24hSource`) when the pool figure would describe
-  a different token.
+  The receipt distinguishes rolling 24-hour pool change from an approximate
+  daily-close change. The API identifies the method as `priceChange24hSource`.
 - Target prices are checked against the last fetched price when the page
   loads or when you press "Refresh prices" — there are no push alerts.
 - Nothing here is investment advice.
@@ -159,10 +162,10 @@ API:
 ## Submission checklist
 
 - [x] Runnable MVP (zero-dependency Node server + UI)
-- [x] Unit tests (`npm test`)
+- [x] Unit and HTTP integration tests (`npm test`)
 - [x] README with CoinGecko/Solana usage and differentiation
-- [ ] Live demo deployment (not done yet)
-- [ ] Public GitHub repository (not created yet)
+- [x] Live demo deployment
+- [x] Public GitHub repository
 - [ ] Demo video (not recorded yet)
-- [ ] Screenshots (not captured yet)
-- [ ] Superteam Earn submission (not submitted yet)
+- [x] Screenshots embedded in this README
+- [x] Superteam Earn submission received
