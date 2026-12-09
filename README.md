@@ -26,6 +26,10 @@ Fields CoinGecko does not return are shown as "Not returned" — never faked
 as zero. Without a configured API key the server returns an explicit
 `503` instead of invented data.
 
+## Live demo
+
+<https://pocket-price-receipt-production.up.railway.app/> — try mint `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) with a $100 amount. Health check: `/api/health`.
+
 ## Setup
 
 Requirements: Node.js 20+. Zero npm dependencies — nothing to install.
