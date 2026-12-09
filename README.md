@@ -30,6 +30,12 @@ as zero. Without a configured API key the server returns an explicit
 
 <https://pocket-price-receipt-production.up.railway.app/> — try mint `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) with a $100 amount. Health check: `/api/health`.
 
+## Screenshots
+
+![Desktop view of Pocket Price Receipt](docs/screenshots/home.png)
+
+![Pocket Price Receipt on mobile](docs/screenshots/mobile.png)
+
 ## Setup
 
 Requirements: Node.js 20+. Zero npm dependencies — nothing to install.
