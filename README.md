@@ -32,6 +32,10 @@ as zero. Without a configured API key the server returns an explicit
 
 ## Screenshots
 
+![A generated Wrapped SOL receipt for a planned $100 spend](docs/screenshots/wrapped-sol-receipt.jpg)
+
+*Example captured from the live demo; prices and estimated amounts change over time.*
+
 ![Desktop view of Pocket Price Receipt](docs/screenshots/home.png)
 
 ![Pocket Price Receipt on mobile](docs/screenshots/mobile.png)
