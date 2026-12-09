@@ -1,3 +1,5 @@
+import { priceChangeLabel } from "./price-change.js";
+
 // Pocket Price Receipt frontend. All API-provided strings are inserted
 // with textContent (never innerHTML). Watchlist + targets live only in
 // this browser's localStorage.
@@ -157,6 +159,7 @@ function renderReceipt(receipt) {
       ? NOT_RETURNED
       : `≈ ${fmtAmount(receipt.estimatedTokens)} ${token.symbol ?? "tokens"}`;
 
+  $("r-change-label").textContent = priceChangeLabel(receipt.priceChange24hSource);
   const changeEl = $("r-change");
   changeEl.textContent = fmtPct(receipt.priceChange24hPct, { signed: true });
   changeEl.className =
@@ -237,7 +240,7 @@ function receiptText(receipt) {
     `Planned spend: ${fmtUsd(receipt.spendUsd)}`,
     `Current price: ${fmtPrice(receipt.priceUsd)}`,
     `Estimated tokens: ${receipt.estimatedTokens === null ? NOT_RETURNED : `≈ ${fmtAmount(receipt.estimatedTokens)} ${token.symbol ?? ""}`}`,
-    `24h change: ${fmtPct(receipt.priceChange24hPct, { signed: true })}`,
+    `${priceChangeLabel(receipt.priceChange24hSource)}: ${fmtPct(receipt.priceChange24hPct, { signed: true })}`,
     `Amount vs deepest pool reserve: ${fmtPct(receipt.reserveSharePct)} (${receipt.liquidity.label})`,
     `Deepest pool: ${receipt.deepestPool?.name ?? NOT_RETURNED} on ${receipt.deepestPool?.dex ?? NOT_RETURNED}`,
     `Pool reserve: ${fmtUsd(receipt.deepestPool?.reserveUsd ?? null)} · 24h volume: ${fmtUsd(receipt.deepestPool?.volume24hUsd ?? null)}`,

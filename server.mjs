@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, extname, join, normalize } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   buildReceipt,
   isValidSolanaAddress,
@@ -134,6 +134,16 @@ async function fetchCoinGecko(path, key) {
   return { ok: true, status: response.status, data: await response.json() };
 }
 
+async function fetchOptionalCoinGecko(path, key) {
+  try {
+    return await fetchCoinGecko(path, key);
+  } catch {
+    // An optional timeout, network failure or invalid JSON must not hide
+    // an otherwise valid receipt. Keep those fields unavailable.
+    return { ok: false, data: null };
+  }
+}
+
 async function handleReceipt(req, res) {
   let body;
   try {
@@ -175,8 +185,8 @@ async function handleReceipt(req, res) {
     // yields {status:"error"} and the CoinGecko receipt renders unchanged.
     [tokenResult, infoResult, ohlcvResult, onchainMint] = await Promise.all([
       fetchCoinGecko(`/${encoded}?include=top_pools&include_composition=true`, key),
-      fetchCoinGecko(`/${encoded}/info`, key),
-      fetchCoinGecko(`/${encoded}/ohlcv/day?aggregate=1&limit=8`, key),
+      fetchOptionalCoinGecko(`/${encoded}/info`, key),
+      fetchOptionalCoinGecko(`/${encoded}/ohlcv/day?aggregate=1&limit=8`, key),
       fetchSolanaMint(address),
     ]);
   } catch {
@@ -210,7 +220,7 @@ async function handleReceipt(req, res) {
   sendJson(res, 200, { ok: true, receipt });
 }
 
-const server = createServer(async (req, res) => {
+export const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? "/", "http://localhost");
     if (url.pathname === "/api/health") {
@@ -240,7 +250,9 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`Pocket Price Receipt listening on http://localhost:${PORT}`);
-  console.log(`CoinGecko API key configured: ${Boolean(apiKey())}`);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  server.listen(PORT, () => {
+    console.log(`Pocket Price Receipt listening on http://localhost:${PORT}`);
+    console.log(`CoinGecko API key configured: ${Boolean(apiKey())}`);
+  });
+}
